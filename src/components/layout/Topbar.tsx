@@ -24,20 +24,23 @@ export function Topbar() {
   };
 
   return (
-    <header className="border-b bg-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 p-4">
-        <Link href="/trades" className="text-lg font-bold">
+    <header className="border-b border-rule bg-panel">
+      <div className="mx-auto flex max-w-6xl items-stretch gap-8 px-4">
+        <Link
+          href="/trades"
+          className="flex items-center py-3.5 text-base font-semibold text-ink"
+        >
           Trade Journal
         </Link>
-        <nav className="flex flex-wrap gap-1">
+        <nav className="-mb-px flex overflow-x-auto">
           {LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
+              className={`flex items-center whitespace-nowrap border-b-2 px-3 text-sm font-medium ${
                 isActive(l.href)
-                  ? "bg-black text-white"
-                  : "text-neutral-600 hover:bg-neutral-100"
+                  ? "border-ink text-ink"
+                  : "border-transparent text-muted hover:text-ink"
               }`}
             >
               {l.label}

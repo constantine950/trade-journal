@@ -24,7 +24,7 @@ export function formatMoney(n: number, currency = "USD", signed = false) {
 export const formatR = (r: number) => `${r > 0 ? "+" : ""}${r}R`;
 
 export const pnlColor = (n: number) =>
-  n > 0 ? "text-green-600" : n < 0 ? "text-red-600" : "text-neutral-500";
+  n > 0 ? "text-gain" : n < 0 ? "text-loss" : "text-muted";
 
 export function formatDuration(fromIso: string, toIso: string) {
   const mins = Math.max(

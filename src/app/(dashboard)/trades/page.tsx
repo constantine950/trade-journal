@@ -28,18 +28,37 @@ export default function TradesPage() {
 
   const list = trades.data?.trades ?? [];
   const closed = list.filter((t) => t.status === "closed");
+  const openCount = list.length - closed.length;
   const net =
     Math.round(closed.reduce((sum, t) => sum + (t.pnl ?? 0), 0) * 100) / 100;
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Trades</h1>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold text-ink">Trades</h1>
+          {trades.data && (
+            <p className="mt-1 text-sm text-muted">
+              {closed.length === 0 ? (
+                "No closed trades yet"
+              ) : (
+                <>
+                  {closed.length} closed{" "}
+                  {closed.length === 1 ? "trade" : "trades"}, net{" "}
+                  <span className={`font-semibold ${pnlColor(net)}`}>
+                    {formatMoney(net, currency, true)}
+                  </span>
+                </>
+              )}
+              {openCount > 0 && `, ${openCount} still open`}
+            </p>
+          )}
+        </div>
         <Link
           href="/trades/new"
-          className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white"
+          className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink/90"
         >
-          + New trade
+          New trade
         </Link>
       </div>
 
@@ -51,25 +70,14 @@ export default function TradesPage() {
       />
 
       {trades.error && (
-        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <p className="rounded-md border border-loss/30 bg-loss/10 p-3 text-sm text-loss">
           {trades.error}
         </p>
       )}
 
-      {trades.loading && <p className="text-sm text-neutral-500">Loading...</p>}
+      {trades.loading && <p className="text-sm text-muted">Loading...</p>}
 
-      {trades.data && (
-        <>
-          <p className="text-sm text-neutral-600">
-            {list.length} {list.length === 1 ? "trade" : "trades"} ·{" "}
-            {list.length - closed.length} open · net P&amp;L{" "}
-            <span className={`font-medium ${pnlColor(net)}`}>
-              {formatMoney(net, currency, true)}
-            </span>
-          </p>
-          <TradeTable trades={list} currency={currency} />
-        </>
-      )}
+      {trades.data && <TradeTable trades={list} currency={currency} />}
     </div>
   );
 }
