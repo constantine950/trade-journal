@@ -1,4 +1,5 @@
-import { Topbar } from "@/components/layout/Topbar";
+import { Suspense } from "react";
+import { Topbar, TopbarView } from "@/components/layout/Topbar";
 
 export default function DashboardLayout({
   children,
@@ -7,7 +8,9 @@ export default function DashboardLayout({
 }) {
   return (
     <>
-      <Topbar />
+      <Suspense fallback={<TopbarView pathname={null} />}>
+        <Topbar />
+      </Suspense>
       <main className="mx-auto max-w-6xl p-4">{children}</main>
     </>
   );

@@ -10,19 +10,20 @@ const LINKS = [
   { href: "/settings", label: "Settings" },
 ];
 
-export function Topbar() {
-  const pathname = usePathname();
+function isActive(pathname: string | null, href: string) {
+  if (pathname === null) return false;
+  if (href === "/trades") {
+    return (
+      pathname === "/trades" ||
+      (pathname.startsWith("/trades/") && pathname !== "/trades/new")
+    );
+  }
+  return pathname === href || pathname.startsWith(href + "/");
+}
 
-  const isActive = (href: string) => {
-    if (href === "/trades") {
-      return (
-        pathname === "/trades" ||
-        (pathname.startsWith("/trades/") && pathname !== "/trades/new")
-      );
-    }
-    return pathname === href || pathname.startsWith(href + "/");
-  };
-
+// The header itself. It takes the path as a prop, so it can also be drawn
+// before the real path is known (pathname = null: no tab highlighted).
+export function TopbarView({ pathname }: { pathname: string | null }) {
   return (
     <header className="border-b border-rule bg-panel">
       <div className="mx-auto flex max-w-6xl items-stretch gap-8 px-4">
@@ -38,7 +39,7 @@ export function Topbar() {
               key={l.href}
               href={l.href}
               className={`flex items-center whitespace-nowrap border-b-2 px-3 text-sm font-medium ${
-                isActive(l.href)
+                isActive(pathname, l.href)
                   ? "border-ink text-ink"
                   : "border-transparent text-muted hover:text-ink"
               }`}
@@ -50,4 +51,9 @@ export function Topbar() {
       </div>
     </header>
   );
+}
+
+// This is the part that reads the URL, so it has to live inside <Suspense>.
+export function Topbar() {
+  return <TopbarView pathname={usePathname()} />;
 }
