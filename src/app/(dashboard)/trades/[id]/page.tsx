@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { TradeForm } from "@/components/trades/TradeForm";
+import { Button } from "@/components/ui/Button";
+import { Card, ErrorNote } from "@/components/ui/Card";
+import { Stat, StatStrip } from "@/components/ui/Stat";
 import { useApi } from "@/hooks/useApi";
 import { api } from "@/lib/client";
 import {
@@ -17,6 +20,8 @@ import {
 import type { Account } from "@/types/account";
 import type { Trade } from "@/types/trade";
 
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 export default function TradeDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -27,15 +32,15 @@ export default function TradeDetailPage() {
 
   const currency = account.data?.account.currency ?? "USD";
 
-  if (trade.loading)
-    return <p className="text-sm text-neutral-500">Loading...</p>;
+  if (trade.loading) return <p className="text-sm text-muted">Loading...</p>;
   if (trade.error || !trade.data) {
     return (
       <div className="space-y-3">
-        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          {trade.error ?? "Trade not found"}
-        </p>
-        <Link href="/trades" className="text-sm underline">
+        <ErrorNote>{trade.error ?? "Trade not found"}</ErrorNote>
+        <Link
+          href="/trades"
+          className="text-sm font-medium text-accent underline"
+        >
           Back to trades
         </Link>
       </div>
@@ -57,7 +62,7 @@ export default function TradeDetailPage() {
   if (mode !== "view") {
     return (
       <div className="mx-auto max-w-3xl">
-        <h1 className="mb-4 text-2xl font-bold">
+        <h1 className="mb-4 text-2xl font-semibold text-ink">
           {mode === "close" ? "Close" : "Edit"} {t.symbol}
         </h1>
         <TradeForm
@@ -81,13 +86,13 @@ export default function TradeDetailPage() {
       : null;
 
   const details: [string, string][] = [
-    ["Market", t.market],
+    ["Market", cap(t.market)],
     ["Entry", formatPrice(t.entryPrice)],
     ["Exit", t.exitPrice === null ? "-" : formatPrice(t.exitPrice)],
     ["Stop loss", t.stopLoss === null ? "-" : formatPrice(t.stopLoss)],
     ["Take profit", t.takeProfit === null ? "-" : formatPrice(t.takeProfit)],
     [
-      "Planned reward:risk",
+      "Planned reward to risk",
       plannedRR === null ? "-" : `${plannedRR.toFixed(2)} : 1`,
     ],
     ["Size", formatPrice(t.size)],
@@ -101,108 +106,86 @@ export default function TradeDetailPage() {
     ["Strategy", t.strategy ?? "-"],
   ];
 
-  const card = "rounded-xl bg-white p-4 shadow";
-
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Link href="/trades" className="text-sm text-neutral-500 underline">
+        <div>
+          <Link
+            href="/trades"
+            className="text-sm font-medium text-accent underline"
+          >
             Trades
           </Link>
-          <h1 className="text-2xl font-bold">{t.symbol}</h1>
-          <span
-            className={`rounded px-2 py-0.5 text-xs font-medium capitalize ${
-              t.direction === "long"
-                ? "bg-green-100 text-green-700"
-                : "bg-red-100 text-red-700"
-            }`}
-          >
-            {t.direction}
-          </span>
-          <span className="rounded bg-neutral-200 px-2 py-0.5 text-xs font-medium capitalize">
-            {t.status}
-          </span>
-        </div>
-        <div className="flex gap-2 text-sm">
-          {t.status === "open" && (
-            <button
-              onClick={() => setMode("close")}
-              className="rounded-lg bg-black px-4 py-2 font-medium text-white"
+          <div className="mt-1 flex flex-wrap items-baseline gap-3">
+            <h1 className="text-2xl font-semibold text-ink">{t.symbol}</h1>
+            <span className="text-sm text-muted">
+              {t.direction === "long" ? "▲ Long" : "▼ Short"}
+            </span>
+            <span
+              className={`text-sm font-medium ${t.status === "open" ? "text-accent" : "text-muted"}`}
             >
-              Close this trade
-            </button>
+              {cap(t.status)}
+            </span>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          {t.status === "open" && (
+            <Button onClick={() => setMode("close")}>Close trade</Button>
           )}
-          <button
-            onClick={() => setMode("edit")}
-            className="rounded-lg bg-white px-4 py-2 font-medium shadow"
-          >
+          <Button variant="secondary" onClick={() => setMode("edit")}>
             Edit
-          </button>
-          <button
-            onClick={remove}
-            className="rounded-lg bg-white px-4 py-2 font-medium text-red-600 shadow"
-          >
+          </Button>
+          <Button variant="danger" onClick={remove}>
             Delete
-          </button>
+          </Button>
         </div>
       </div>
 
-      {error && (
-        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>
-      )}
+      {error && <ErrorNote>{error}</ErrorNote>}
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className={card}>
-          <div className="text-xs text-neutral-500">P&amp;L</div>
-          <div
-            className={`text-2xl font-bold ${t.pnl === null ? "text-neutral-400" : pnlColor(t.pnl)}`}
-          >
-            {t.pnl === null ? "Open" : formatMoney(t.pnl, currency, true)}
-          </div>
-        </div>
-        <div className={card}>
-          <div className="text-xs text-neutral-500">Result in R</div>
-          <div
-            className={`text-2xl font-bold ${t.rMultiple === null ? "text-neutral-400" : pnlColor(t.rMultiple)}`}
-          >
-            {t.rMultiple === null ? "-" : formatR(t.rMultiple)}
-          </div>
-          {t.status === "closed" && t.rMultiple === null && (
-            <div className="mt-1 text-xs text-neutral-500">
-              Add a risk amount to see this
-            </div>
-          )}
-        </div>
-        <div className={card}>
-          <div className="text-xs text-neutral-500">
-            {t.closedAt ? "Held for" : "Open since"}
-          </div>
-          <div className="text-2xl font-bold">
-            {t.closedAt
+      <StatStrip className="grid-cols-3">
+        <Stat
+          label="P&L"
+          value={t.pnl === null ? "Open" : formatMoney(t.pnl, currency, true)}
+          tone={t.pnl === null ? "text-muted" : pnlColor(t.pnl)}
+        />
+        <Stat
+          label="Result in R"
+          value={t.rMultiple === null ? "-" : formatR(t.rMultiple)}
+          tone={t.rMultiple === null ? "text-muted" : pnlColor(t.rMultiple)}
+          note={
+            t.status === "closed" && t.rMultiple === null
+              ? "Add a risk amount to see this"
+              : undefined
+          }
+        />
+        <Stat
+          label={t.closedAt ? "Held for" : "Open since"}
+          value={
+            t.closedAt
               ? formatDuration(t.openedAt, t.closedAt)
-              : formatDate(t.openedAt)}
-          </div>
-        </div>
-      </div>
+              : formatDate(t.openedAt)
+          }
+        />
+      </StatStrip>
 
-      <div className={card}>
-        <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
+      <Card className="p-5">
+        <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-3">
           {details.map(([label, value]) => (
             <div key={label}>
-              <dt className="text-xs text-neutral-500">{label}</dt>
-              <dd className="font-medium capitalize-first">{value}</dd>
+              <dt className="text-xs text-muted">{label}</dt>
+              <dd className="font-medium text-ink">{value}</dd>
             </div>
           ))}
         </dl>
-      </div>
+      </Card>
 
       {t.tags.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {t.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full bg-neutral-200 px-3 py-1 text-xs"
+              className="rounded-full border border-rule bg-panel px-3 py-1 text-xs text-ink"
             >
               {tag}
             </span>
@@ -211,10 +194,10 @@ export default function TradeDetailPage() {
       )}
 
       {t.notes && (
-        <div className={card}>
-          <div className="mb-1 text-xs text-neutral-500">Notes</div>
-          <p className="whitespace-pre-wrap text-sm">{t.notes}</p>
-        </div>
+        <Card className="p-5">
+          <div className="mb-1 text-xs text-muted">Notes</div>
+          <p className="whitespace-pre-wrap text-sm text-ink">{t.notes}</p>
+        </Card>
       )}
 
       {t.screenshotUrl && (
@@ -222,7 +205,7 @@ export default function TradeDetailPage() {
           href={t.screenshotUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-block text-sm underline"
+          className="inline-block text-sm font-medium text-accent underline"
         >
           Open chart screenshot
         </a>

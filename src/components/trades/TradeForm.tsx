@@ -1,7 +1,10 @@
 "use client";
 
-import { type FormEvent, type ReactNode, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/Button";
+import { Card, ErrorNote } from "@/components/ui/Card";
+import { Field, inputClass } from "@/components/ui/Input";
 import { useIsClient } from "@/hooks/useIsClient";
 import { api } from "@/lib/client";
 import { toLocalInput } from "@/lib/format";
@@ -24,28 +27,6 @@ const LABELS: Record<string, string> = {
   pnl: "P&L",
 };
 
-const input = "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2";
-
-function Field({
-  label,
-  hint,
-  children,
-}: {
-  label: string;
-  hint?: string;
-  children: ReactNode;
-}) {
-  return (
-    <label className="block text-sm">
-      <span className="mb-1 block font-medium">{label}</span>
-      {children}
-      {hint && (
-        <span className="mt-1 block text-xs text-neutral-500">{hint}</span>
-      )}
-    </label>
-  );
-}
-
 interface Props {
   trade?: Trade; // present = editing
   startClosed?: boolean; // open the "closed" section straight away
@@ -57,11 +38,7 @@ export function TradeForm(props: Props) {
   // "Now" and your timezone only exist in the browser, so render there only.
   const isClient = useIsClient();
   if (!isClient) {
-    return (
-      <div className="rounded-xl bg-white p-6 text-sm text-neutral-500 shadow">
-        Loading...
-      </div>
-    );
+    return <Card className="p-6 text-sm text-muted">Loading...</Card>;
   }
   return <TradeFormInner {...props} />;
 }
@@ -176,14 +153,11 @@ function TradeFormInner({
   }
 
   return (
-    <form
-      onSubmit={submit}
-      className="space-y-6 rounded-xl bg-white p-5 shadow"
-    >
-      <section className="grid gap-4 sm:grid-cols-3">
+    <form onSubmit={submit} className="space-y-4">
+      <Card className="grid gap-4 p-5 sm:grid-cols-3">
         <Field label="Market">
           <select
-            className={input}
+            className={inputClass}
             value={f.market}
             onChange={(e) => set("market", e.target.value as Market)}
           >
@@ -194,38 +168,39 @@ function TradeFormInner({
         </Field>
         <Field label="Symbol" hint="EURUSD, BTCUSDT...">
           <input
-            className={input}
+            className={inputClass}
             value={f.symbol}
             onChange={(e) => set("symbol", e.target.value)}
           />
         </Field>
         <div>
-          <span className="mb-1 block text-sm font-medium">Direction</span>
+          <span className="mb-1 block text-sm font-medium text-ink">
+            Direction
+          </span>
           <div className="grid grid-cols-2 gap-2">
             {(["long", "short"] as const).map((d) => (
               <button
                 key={d}
                 type="button"
+                aria-pressed={f.direction === d}
                 onClick={() => set("direction", d)}
-                className={`rounded-lg border px-3 py-2 text-sm font-medium capitalize ${
+                className={`rounded-md border px-3 py-2 text-sm font-medium ${
                   f.direction === d
-                    ? d === "long"
-                      ? "border-green-600 bg-green-600 text-white"
-                      : "border-red-600 bg-red-600 text-white"
-                    : "border-neutral-300 bg-white"
+                    ? "border-ink bg-ink text-white"
+                    : "border-rule bg-panel text-ink hover:bg-page"
                 }`}
               >
-                {d}
+                {d === "long" ? "▲ Long" : "▼ Short"}
               </button>
             ))}
           </div>
         </div>
-      </section>
+      </Card>
 
-      <section className="grid gap-4 sm:grid-cols-3">
+      <Card className="grid gap-4 p-5 sm:grid-cols-3">
         <Field label="Entry price">
           <input
-            className={input}
+            className={inputClass}
             inputMode="decimal"
             value={f.entryPrice}
             onChange={(e) => set("entryPrice", e.target.value)}
@@ -233,7 +208,7 @@ function TradeFormInner({
         </Field>
         <Field label="Stop loss" hint="Optional">
           <input
-            className={input}
+            className={inputClass}
             inputMode="decimal"
             value={f.stopLoss}
             onChange={(e) => set("stopLoss", e.target.value)}
@@ -241,7 +216,7 @@ function TradeFormInner({
         </Field>
         <Field label="Take profit" hint="Optional">
           <input
-            className={input}
+            className={inputClass}
             inputMode="decimal"
             value={f.takeProfit}
             onChange={(e) => set("takeProfit", e.target.value)}
@@ -249,7 +224,7 @@ function TradeFormInner({
         </Field>
         <Field label="Size" hint="Lots or coins">
           <input
-            className={input}
+            className={inputClass}
             inputMode="decimal"
             value={f.size}
             onChange={(e) => set("size", e.target.value)}
@@ -260,7 +235,7 @@ function TradeFormInner({
           hint="What you'd lose if the stop hit. Needed for R."
         >
           <input
-            className={input}
+            className={inputClass}
             inputMode="decimal"
             value={f.riskAmount}
             onChange={(e) => set("riskAmount", e.target.value)}
@@ -268,18 +243,19 @@ function TradeFormInner({
         </Field>
         <Field label="Opened at" hint="Your local time">
           <input
-            className={input}
+            className={inputClass}
             type="datetime-local"
             value={f.openedAt}
             onChange={(e) => set("openedAt", e.target.value)}
           />
         </Field>
-      </section>
+      </Card>
 
-      <section className="space-y-4 rounded-lg bg-neutral-50 p-4">
-        <label className="flex items-center gap-2 text-sm font-medium">
+      <Card className="space-y-4 p-5">
+        <label className="flex items-center gap-2 text-sm font-medium text-ink">
           <input
             type="checkbox"
+            className="accent-ink"
             checked={f.closed}
             onChange={(e) => set("closed", e.target.checked)}
           />
@@ -289,7 +265,7 @@ function TradeFormInner({
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="Exit price">
               <input
-                className={input}
+                className={inputClass}
                 inputMode="decimal"
                 value={f.exitPrice}
                 onChange={(e) => set("exitPrice", e.target.value)}
@@ -297,7 +273,7 @@ function TradeFormInner({
             </Field>
             <Field label="Closed at" hint="Your local time">
               <input
-                className={input}
+                className={inputClass}
                 type="datetime-local"
                 value={f.closedAt}
                 onChange={(e) => set("closedAt", e.target.value)}
@@ -308,7 +284,7 @@ function TradeFormInner({
               hint="Net result after fees, from your broker. Negative for a loss."
             >
               <input
-                className={input}
+                className={inputClass}
                 inputMode="decimal"
                 value={f.pnl}
                 onChange={(e) => set("pnl", e.target.value)}
@@ -319,7 +295,7 @@ function TradeFormInner({
               hint="For your records. Already inside the P&L."
             >
               <input
-                className={input}
+                className={inputClass}
                 inputMode="decimal"
                 value={f.fees}
                 onChange={(e) => set("fees", e.target.value)}
@@ -327,12 +303,12 @@ function TradeFormInner({
             </Field>
           </div>
         )}
-      </section>
+      </Card>
 
-      <section className="grid gap-4 sm:grid-cols-2">
+      <Card className="grid gap-4 p-5 sm:grid-cols-2">
         <Field label="Strategy">
           <input
-            className={input}
+            className={inputClass}
             value={f.strategy}
             onChange={(e) => set("strategy", e.target.value)}
             placeholder="Breakout, Pullback..."
@@ -340,7 +316,7 @@ function TradeFormInner({
         </Field>
         <Field label="Tags" hint="Separate with commas">
           <input
-            className={input}
+            className={inputClass}
             value={f.tags}
             onChange={(e) => set("tags", e.target.value)}
             placeholder="london, trend"
@@ -349,7 +325,7 @@ function TradeFormInner({
         <div className="sm:col-span-2">
           <Field label="Notes">
             <textarea
-              className={input}
+              className={inputClass}
               rows={4}
               value={f.notes}
               onChange={(e) => set("notes", e.target.value)}
@@ -363,37 +339,25 @@ function TradeFormInner({
             hint="Paste a link to your chart screenshot"
           >
             <input
-              className={input}
+              className={inputClass}
               type="url"
               value={f.screenshotUrl}
               onChange={(e) => set("screenshotUrl", e.target.value)}
             />
           </Field>
         </div>
-      </section>
+      </Card>
 
-      {error && (
-        <p className="whitespace-pre-line rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          {error}
-        </p>
-      )}
+      {error && <ErrorNote>{error}</ErrorNote>}
 
       <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-lg bg-black px-5 py-2 font-medium text-white disabled:opacity-50"
-        >
+        <Button type="submit" disabled={saving}>
           {saving ? "Saving..." : trade ? "Save changes" : "Save trade"}
-        </button>
+        </Button>
         {onCancel && (
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-lg bg-neutral-200 px-5 py-2 font-medium"
-          >
+          <Button variant="secondary" onClick={onCancel}>
             Cancel
-          </button>
+          </Button>
         )}
       </div>
     </form>

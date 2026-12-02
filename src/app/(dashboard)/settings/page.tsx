@@ -1,11 +1,12 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { Card, ErrorNote } from "@/components/ui/Card";
+import { Field, inputClass } from "@/components/ui/Input";
 import { useApi } from "@/hooks/useApi";
 import { api } from "@/lib/client";
 import type { Account } from "@/types/account";
-
-const input = "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2";
 
 function SettingsForm({
   account,
@@ -51,58 +52,42 @@ function SettingsForm({
   }
 
   return (
-    <form
-      onSubmit={submit}
-      className="max-w-md space-y-4 rounded-xl bg-white p-5 shadow"
-    >
-      <label className="block text-sm">
-        <span className="mb-1 block font-medium">Account name</span>
-        <input
-          className={input}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </label>
-      <label className="block text-sm">
-        <span className="mb-1 block font-medium">Currency</span>
-        <input
-          className={input}
-          value={currency}
-          maxLength={3}
-          onChange={(e) => setCurrency(e.target.value)}
-        />
-        <span className="mt-1 block text-xs text-neutral-500">
-          3-letter code, like USD or NGN
-        </span>
-      </label>
-      <label className="block text-sm">
-        <span className="mb-1 block font-medium">Starting balance</span>
-        <input
-          className={input}
-          inputMode="decimal"
-          value={balance}
-          onChange={(e) => setBalance(e.target.value)}
-        />
-        <span className="mt-1 block text-xs text-neutral-500">
-          Your balance before the first trade you log. The equity curve and
-          drawdown start from here.
-        </span>
-      </label>
+    <form onSubmit={submit}>
+      <Card className="max-w-md space-y-4 p-5">
+        <Field label="Account name">
+          <input
+            className={inputClass}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </Field>
+        <Field label="Currency" hint="3-letter code, like USD or NGN">
+          <input
+            className={inputClass}
+            value={currency}
+            maxLength={3}
+            onChange={(e) => setCurrency(e.target.value)}
+          />
+        </Field>
+        <Field
+          label="Starting balance"
+          hint="Your balance before the first trade you log. The equity curve and drawdown start from here."
+        >
+          <input
+            className={inputClass}
+            inputMode="decimal"
+            value={balance}
+            onChange={(e) => setBalance(e.target.value)}
+          />
+        </Field>
 
-      {error && (
-        <p className="whitespace-pre-line rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          {error}
-        </p>
-      )}
-      {saved && <p className="text-sm text-green-700">Saved.</p>}
+        {error && <ErrorNote>{error}</ErrorNote>}
+        {saved && <p className="text-sm font-medium text-gain">Saved</p>}
 
-      <button
-        type="submit"
-        disabled={saving}
-        className="rounded-lg bg-black px-5 py-2 font-medium text-white disabled:opacity-50"
-      >
-        {saving ? "Saving..." : "Save"}
-      </button>
+        <Button type="submit" disabled={saving}>
+          {saving ? "Saving..." : "Save changes"}
+        </Button>
+      </Card>
     </form>
   );
 }
@@ -112,15 +97,9 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Settings</h1>
-      {account.loading && (
-        <p className="text-sm text-neutral-500">Loading...</p>
-      )}
-      {account.error && (
-        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          {account.error}
-        </p>
-      )}
+      <h1 className="text-2xl font-semibold text-ink">Settings</h1>
+      {account.loading && <p className="text-sm text-muted">Loading...</p>}
+      {account.error && <ErrorNote>{account.error}</ErrorNote>}
       {account.data && (
         <SettingsForm
           key={account.data.account.id}

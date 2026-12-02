@@ -2,8 +2,10 @@ const dateFmt = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "medium",
   timeStyle: "short",
 });
+const dayFmt = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
 
 export const formatDate = (iso: string) => dateFmt.format(new Date(iso));
+export const formatDay = (iso: string) => dayFmt.format(new Date(iso));
 
 // Prices keep up to 8 decimals (crypto), but drop trailing zeros.
 export const formatPrice = (n: number) =>
@@ -20,6 +22,24 @@ export function formatMoney(n: number, currency = "USD", signed = false) {
     return n.toFixed(2); // unknown currency code
   }
 }
+
+// $1.2K, $15K: for chart axis labels where space is tight.
+export function formatMoneyShort(n: number, currency = "USD") {
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      notation: "compact",
+      maximumFractionDigits: 1,
+    }).format(n);
+  } catch {
+    return String(n);
+  }
+}
+
+// 0.6667 -> "67%"
+export const formatPercent = (fraction: number, digits = 0) =>
+  `${(fraction * 100).toFixed(digits)}%`;
 
 export const formatR = (r: number) => `${r > 0 ? "+" : ""}${r}R`;
 
