@@ -6,20 +6,29 @@ import { BreakdownTable } from "@/components/charts/BreakdownTable";
 import { EquityCurve } from "@/components/charts/EquityCurve";
 import { Card, ErrorNote } from "@/components/ui/Card";
 import { inputClass } from "@/components/ui/Input";
+import { Segmented } from "@/components/ui/Segmented";
 import { Stat, StatStrip } from "@/components/ui/Stat";
 import { useApi } from "@/hooks/useApi";
 import { useDebounced } from "@/hooks/useDebounced";
 import { formatMoney, formatPercent, formatR, pnlColor } from "@/lib/format";
+import { PERIODS, type PeriodId, periodRange } from "@/lib/periods";
 import type { Account } from "@/types/account";
 import type { Analytics } from "@/types/analytics";
 
 export default function AnalyticsPage() {
   const [symbol, setSymbol] = useState("");
+  const [period, setPeriod] = useState<PeriodId>("all");
   const debounced = useDebounced(symbol.trim());
-  const query = debounced ? `?symbol=${encodeURIComponent(debounced)}` : "";
+
+  const range = periodRange(period);
+  const params = new URLSearchParams();
+  if (debounced) params.set("symbol", debounced);
+  if (range.from) params.set("from", range.from);
+  if (range.to) params.set("to", range.to);
+  const qs = params.toString();
 
   const res = useApi<{ account: Account; analytics: Analytics }>(
-    `/api/analytics${query}`,
+    `/api/analytics${qs ? `?${qs}` : ""}`,
   );
 
   return (
@@ -35,9 +44,18 @@ export default function AnalyticsPage() {
         />
       </div>
 
+      <Segmented
+        label="Period"
+        options={PERIODS}
+        value={period}
+        onChange={setPeriod}
+      />
+
       {res.error && <ErrorNote>{res.error}</ErrorNote>}
       {res.loading && <p className="text-sm text-muted">Loading...</p>}
-      {res.data && <Dashboard data={res.data} symbol={debounced} />}
+      {res.data && (
+        <Dashboard data={res.data} symbol={debounced} period={period} />
+      )}
     </div>
   );
 }
@@ -45,23 +63,25 @@ export default function AnalyticsPage() {
 function Dashboard({
   data,
   symbol,
+  period,
 }: {
   data: { account: Account; analytics: Analytics };
   symbol: string;
+  period: PeriodId;
 }) {
   const { account, analytics: a } = data;
   const cur = account.currency;
   const money = (n: number, signed = false) => formatMoney(n, cur, signed);
+  const filtered = symbol !== "" || period !== "all";
 
   if (a.tradeCount === 0) {
     return (
       <Card className="p-8 text-center text-sm text-muted">
-        {symbol
-          ? `No closed trades for ${symbol.toUpperCase()}.`
-          : "No closed trades yet."}{" "}
-        {!symbol && (
+        {filtered ? (
+          "No closed trades match these filters."
+        ) : (
           <>
-            Statistics appear once you close a trade.{" "}
+            No closed trades yet. Statistics appear once you close a trade.{" "}
             <Link
               href="/trades/new"
               className="font-medium text-accent underline"
@@ -85,10 +105,17 @@ function Dashboard({
 
   return (
     <>
+      {period !== "all" && (
+        <p className="text-sm text-muted">
+          Trades are placed in a period by when they closed. The curve starts
+          from your balance at the start of the period,{" "}
+          {money(a.startingBalance)}.
+        </p>
+      )}
       {symbol && (
         <p className="text-sm text-muted">
-          Showing {symbol.toUpperCase()} only. The curve still starts from your
-          full starting balance, so it isn&apos;t your real account balance.
+          Showing {symbol.toUpperCase()} only. The curve adds up only this
+          symbol&apos;s trades, so it isn&apos;t your real account balance.
         </p>
       )}
 
