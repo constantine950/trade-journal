@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { UserMenu } from "./UserMenu";
 
 const LINKS = [
   { href: "/trades", label: "Trades" },
@@ -26,14 +27,14 @@ function isActive(pathname: string | null, href: string) {
 export function TopbarView({ pathname }: { pathname: string | null }) {
   return (
     <header className="border-b border-rule bg-panel">
-      <div className="mx-auto flex max-w-6xl items-stretch gap-8 px-4">
+      <div className="mx-auto flex max-w-6xl items-stretch gap-6 px-4">
         <Link
           href="/trades"
           className="flex items-center py-3.5 text-base font-semibold text-ink"
         >
           Trade Journal
         </Link>
-        <nav className="-mb-px flex overflow-x-auto">
+        <nav className="-mb-px flex min-w-0 overflow-x-auto">
           {LINKS.map((l) => (
             <Link
               key={l.href}
@@ -48,6 +49,9 @@ export function TopbarView({ pathname }: { pathname: string | null }) {
             </Link>
           ))}
         </nav>
+        <div className="ml-auto flex shrink-0 items-center">
+          <UserMenu />
+        </div>
       </div>
     </header>
   );

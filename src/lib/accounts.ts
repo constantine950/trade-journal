@@ -11,25 +11,33 @@ function toAccount(r: any): Account {
   };
 }
 
-export async function getDefaultAccount(): Promise<Account> {
+export async function getUserAccount(userId: string): Promise<Account> {
   const { rows } = await pool.query(
-    "SELECT id, name, currency, starting_balance FROM accounts ORDER BY created_at LIMIT 1",
+    `SELECT id, name, currency, starting_balance FROM accounts
+      WHERE user_id = $1 ORDER BY created_at LIMIT 1`,
+    [userId],
   );
-  if (!rows[0]) throw new Error("No account found. Run pnpm migrate.");
-  return toAccount(rows[0]);
+  if (rows[0]) return toAccount(rows[0]);
+
+  // Safety net: a user should always have one.
+  const created = await pool.query(
+    `INSERT INTO accounts (user_id, name) VALUES ($1, 'Main account')
+     RETURNING id, name, currency, starting_balance`,
+    [userId],
+  );
+  return toAccount(created.rows[0]);
 }
 
-export async function updateAccount(input: {
-  name: string;
-  currency: string;
-  startingBalance: number;
-}): Promise<Account> {
+export async function updateAccount(
+  accountId: string,
+  input: { name: string; currency: string; startingBalance: number },
+): Promise<Account> {
   const { rows } = await pool.query(
     `UPDATE accounts SET name = $1, currency = $2, starting_balance = $3
-      WHERE id = (SELECT id FROM accounts ORDER BY created_at LIMIT 1)
+      WHERE id = $4
       RETURNING id, name, currency, starting_balance`,
-    [input.name, input.currency, input.startingBalance],
+    [input.name, input.currency, input.startingBalance, accountId],
   );
-  if (!rows[0]) throw new Error("No account found. Run pnpm migrate.");
+  if (!rows[0]) throw new Error("Account not found");
   return toAccount(rows[0]);
 }

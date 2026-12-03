@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "migrate": "tsx --env-file=.env scripts/migrate.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "set-password": "tsx --env-file=.env scripts/set-password.ts"
   },
   "dependencies": {
     "next": "16.4.6",

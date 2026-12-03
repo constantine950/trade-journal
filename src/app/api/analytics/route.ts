@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getDefaultAccount } from "@/lib/accounts";
 import { windowAnalytics } from "@/lib/analytics/period";
+import { requireAccount } from "@/lib/auth";
 import { listTrades } from "@/lib/trades";
 import { apiError } from "@/lib/utils";
 
@@ -13,12 +13,12 @@ const query = z.object({
 
 export async function GET(req: Request) {
   try {
+    const { account } = await requireAccount();
     const { symbol, from, to } = query.parse(
       Object.fromEntries(new URL(req.url).searchParams),
     );
-    const account = await getDefaultAccount();
     // Always load ALL closed trades: earlier ones decide your balance at the start of the period.
-    const trades = await listTrades({
+    const trades = await listTrades(account.id, {
       status: "closed",
       limit: 5000,
       offset: 0,

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getDefaultAccount, updateAccount } from "@/lib/accounts";
+import { updateAccount } from "@/lib/accounts";
+import { requireAccount } from "@/lib/auth";
 import { apiError } from "@/lib/utils";
 
 const accountInput = z.object({
@@ -13,10 +14,10 @@ const accountInput = z.object({
   startingBalance: z.number().min(0),
 });
 
-// Takes the request so Next never treats this as a prebuilt page.
 export async function GET(_req: Request) {
   try {
-    return NextResponse.json({ account: await getDefaultAccount() });
+    const { account } = await requireAccount();
+    return NextResponse.json({ account });
   } catch (e) {
     return apiError(e);
   }
@@ -24,8 +25,11 @@ export async function GET(_req: Request) {
 
 export async function PATCH(req: Request) {
   try {
+    const { account } = await requireAccount();
     const input = accountInput.parse(await req.json());
-    return NextResponse.json({ account: await updateAccount(input) });
+    return NextResponse.json({
+      account: await updateAccount(account.id, input),
+    });
   } catch (e) {
     return apiError(e);
   }

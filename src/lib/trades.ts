@@ -63,16 +63,10 @@ function values(t: TradeInput) {
   ];
 }
 
-async function defaultAccountId(): Promise<string> {
-  const { rows } = await pool.query(
-    "SELECT id FROM accounts ORDER BY created_at LIMIT 1",
-  );
-  if (!rows[0]) throw new Error("No account found. Run pnpm migrate.");
-  return rows[0].id;
-}
-
-export async function createTrade(input: TradeInput): Promise<Trade> {
-  const accountId = await defaultAccountId();
+export async function createTrade(
+  accountId: string,
+  input: TradeInput,
+): Promise<Trade> {
   const { rows } = await pool.query(
     `INSERT INTO trades
        (market, symbol, direction, entry_price, exit_price, stop_loss, take_profit,
@@ -85,14 +79,17 @@ export async function createTrade(input: TradeInput): Promise<Trade> {
   return toTrade(rows[0]);
 }
 
-export async function listTrades(opts: {
-  status?: "open" | "closed";
-  symbol?: string;
-  limit: number;
-  offset: number;
-}): Promise<Trade[]> {
-  const where: string[] = [];
-  const params: unknown[] = [];
+export async function listTrades(
+  accountId: string,
+  opts: {
+    status?: "open" | "closed";
+    symbol?: string;
+    limit: number;
+    offset: number;
+  },
+): Promise<Trade[]> {
+  const where = ["account_id = $1"];
+  const params: unknown[] = [accountId];
 
   if (opts.status === "open") where.push("closed_at IS NULL");
   if (opts.status === "closed") where.push("closed_at IS NOT NULL");
@@ -104,7 +101,7 @@ export async function listTrades(opts: {
   params.push(opts.limit, opts.offset);
   const { rows } = await pool.query(
     `SELECT * FROM trades
-      ${where.length ? "WHERE " + where.join(" AND ") : ""}
+      WHERE ${where.join(" AND ")}
       ORDER BY opened_at DESC
       LIMIT $${params.length - 1} OFFSET $${params.length}`,
     params,
@@ -112,12 +109,19 @@ export async function listTrades(opts: {
   return rows.map(toTrade);
 }
 
-export async function getTrade(id: string): Promise<Trade | null> {
-  const { rows } = await pool.query("SELECT * FROM trades WHERE id = $1", [id]);
+export async function getTrade(
+  accountId: string,
+  id: string,
+): Promise<Trade | null> {
+  const { rows } = await pool.query(
+    "SELECT * FROM trades WHERE id = $1 AND account_id = $2",
+    [id, accountId],
+  );
   return rows[0] ? toTrade(rows[0]) : null;
 }
 
 export async function updateTrade(
+  accountId: string,
   id: string,
   input: TradeInput,
 ): Promise<Trade | null> {
@@ -127,14 +131,20 @@ export async function updateTrade(
        take_profit=$7, size=$8, risk_amount=$9, fees=$10, pnl=$11, opened_at=$12,
        closed_at=$13, strategy=$14, tags=$15, notes=$16, screenshot_url=$17,
        updated_at=now()
-     WHERE id=$18
+     WHERE id=$18 AND account_id=$19
      RETURNING *`,
-    [...values(input), id],
+    [...values(input), id, accountId],
   );
   return rows[0] ? toTrade(rows[0]) : null;
 }
 
-export async function deleteTrade(id: string): Promise<boolean> {
-  const r = await pool.query("DELETE FROM trades WHERE id = $1", [id]);
+export async function deleteTrade(
+  accountId: string,
+  id: string,
+): Promise<boolean> {
+  const r = await pool.query(
+    "DELETE FROM trades WHERE id = $1 AND account_id = $2",
+    [id, accountId],
+  );
   return (r.rowCount ?? 0) > 0;
 }

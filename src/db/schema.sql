@@ -52,3 +52,28 @@ CREATE INDEX IF NOT EXISTS idx_trades_closed ON trades(closed_at);
 INSERT INTO accounts (name, currency, starting_balance)
 SELECT 'Main account', 'USD', 0
 WHERE NOT EXISTS (SELECT 1 FROM accounts);
+
+CREATE TABLE IF NOT EXISTS users (
+  id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  email          text NOT NULL,
+  name           text NOT NULL,
+  password_hash  text NOT NULL,
+  created_at     timestamptz NOT NULL DEFAULT now()
+);
+-- "Ada@x.com" and "ada@x.com" are the same person
+CREATE UNIQUE INDEX IF NOT EXISTS users_email_key ON users (lower(email));
+
+-- The token itself lives only in the browser's cookie. We store its hash.
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash  text PRIMARY KEY,
+  user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at  timestamptz NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
+
+-- Every account now belongs to a user. Existing accounts stay unowned (NULL)
+-- until the first person registers and adopts them.
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS user_id uuid REFERENCES users(id) ON DELETE CASCADE;
+CREATE INDEX IF NOT EXISTS idx_accounts_user ON accounts(user_id);
