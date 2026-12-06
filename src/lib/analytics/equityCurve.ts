@@ -2,12 +2,11 @@ import type { ClosedTrade, EquityPoint } from "../../types/analytics";
 import { toCents } from "./math";
 import { sortByClose } from "./winRate";
 
-// Account balance after each closed trade, oldest first.
 export function equityCurve(
   trades: ClosedTrade[],
   startingBalance: number,
 ): EquityPoint[] {
-  let cents = toCents(startingBalance); // whole cents, so there's no float drift
+  let cents = toCents(startingBalance);
   return sortByClose(trades).map((t) => {
     cents += toCents(t.pnl);
     return {

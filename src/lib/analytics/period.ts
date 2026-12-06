@@ -5,15 +5,11 @@ import { sumMoney } from "./math";
 import { closedTrades } from "./winRate";
 
 export interface Window {
-  from?: Date; // included
-  to?: Date; // not included
+  from?: Date;
+  to?: Date;
   symbol?: string;
 }
 
-// Statistics for one slice of your history (by CLOSE time).
-// Everything closed before the slice is already part of your balance, so the
-// curve starts from that balance. Those earlier trades count whatever the
-// symbol filter says, because they changed your real account.
 export function windowAnalytics(
   trades: Trade[],
   startingBalance: number,

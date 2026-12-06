@@ -11,8 +11,6 @@ import type { User } from "@/types/user";
 const hashToken = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 
-// Creates a user and gives them an account. The very first user adopts the
-// account that existed before login did, so their trades aren't orphaned.
 export async function createUser(input: {
   name: string;
   email: string;
@@ -56,7 +54,7 @@ export async function createUser(input: {
 export async function startSession(userId: string) {
   const token = randomBytes(32).toString("base64url");
 
-  await pool.query("DELETE FROM sessions WHERE expires_at < now()"); // tidy up old ones
+  await pool.query("DELETE FROM sessions WHERE expires_at < now()");
   await pool.query(
     `INSERT INTO sessions (token_hash, user_id, expires_at)
      VALUES ($1, $2, now() + make_interval(days => $3))`,
@@ -64,9 +62,9 @@ export async function startSession(userId: string) {
   );
 
   (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true, // page scripts can't read it
-    sameSite: "lax", // not sent on cross-site form posts
-    secure: process.env.NODE_ENV === "production", // HTTPS only once deployed
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: SESSION_DAYS * 24 * 60 * 60,
   });
@@ -100,7 +98,6 @@ export async function requireUser(): Promise<User> {
   return user;
 }
 
-// Every data route starts with this: who is asking, and which account is theirs.
 export async function requireAccount(): Promise<{
   user: User;
   account: Account;

@@ -10,7 +10,6 @@ type Ctx = { params: Promise<{ id: string }> };
 const notFound = () =>
   NextResponse.json({ error: "Trade not found" }, { status: 404 });
 
-// A malformed id would make Postgres throw, so check it first.
 const idSchema = z.string().uuid();
 
 export async function GET(_req: Request, { params }: Ctx) {
@@ -25,8 +24,6 @@ export async function GET(_req: Request, { params }: Ctx) {
   }
 }
 
-// Full replace. This is how you close an open trade: send it again with
-// exitPrice, closedAt and pnl filled in.
 export async function PUT(req: Request, { params }: Ctx) {
   try {
     const { account } = await requireAccount();

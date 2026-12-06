@@ -7,8 +7,8 @@ import { apiError } from "@/lib/utils";
 
 const query = z.object({
   symbol: z.string().max(20).optional(),
-  from: z.coerce.date().optional(), // included
-  to: z.coerce.date().optional(), // not included
+  from: z.coerce.date().optional(),
+  to: z.coerce.date().optional(),
 });
 
 export async function GET(req: Request) {
@@ -17,7 +17,7 @@ export async function GET(req: Request) {
     const { symbol, from, to } = query.parse(
       Object.fromEntries(new URL(req.url).searchParams),
     );
-    // Always load ALL closed trades: earlier ones decide your balance at the start of the period.
+
     const trades = await listTrades(account.id, {
       status: "closed",
       limit: 5000,

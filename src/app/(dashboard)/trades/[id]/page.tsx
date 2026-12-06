@@ -78,7 +78,6 @@ export default function TradeDetailPage() {
     );
   }
 
-  // Planned reward:risk, from where you set the stop and the target.
   const plannedRR =
     t.stopLoss !== null && t.takeProfit !== null && t.entryPrice !== t.stopLoss
       ? Math.abs(t.takeProfit - t.entryPrice) /

@@ -11,12 +11,11 @@ import {
 } from "@/lib/format";
 import type { Trade } from "@/types/trade";
 
-// The colored bar on the left of each row: the result, readable at a glance.
 function edge(t: Trade) {
-  if (t.pnl === null) return "border-accent"; // still open
+  if (t.pnl === null) return "border-accent";
   if (t.pnl > 0) return "border-gain";
   if (t.pnl < 0) return "border-loss";
-  return "border-rule"; // breakeven
+  return "border-rule";
 }
 
 export function TradeTable({

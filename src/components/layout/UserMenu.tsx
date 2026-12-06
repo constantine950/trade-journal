@@ -12,9 +12,7 @@ export function UserMenu() {
   async function logout() {
     try {
       await api("/api/auth/logout", { method: "POST" });
-    } catch {
-      /* even if this fails, go to the login page */
-    }
+    } catch {}
     router.push("/login");
   }
 

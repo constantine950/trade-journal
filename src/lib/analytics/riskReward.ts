@@ -12,7 +12,6 @@ export function riskStats(trades: ClosedTrade[]): RiskStats {
   const avgWin = profits.length ? grossProfit / profits.length : null;
   const avgLoss = losses.length ? grossLoss / losses.length : null;
 
-  // Only trades where you entered a risk amount have an R-multiple.
   const rs = trades
     .map((t) => t.rMultiple)
     .filter((r): r is number => r !== null);
@@ -28,7 +27,6 @@ export function riskStats(trades: ClosedTrade[]): RiskStats {
       avgWin !== null && avgLoss !== null && avgLoss > 0
         ? r2(avgWin / avgLoss)
         : null,
-    // No losing trades yet means the ratio is infinite, so we report null instead.
     profitFactor: grossLoss > 0 ? r2(grossProfit / grossLoss) : null,
     expectancy: trades.length ? r2(totalPnl / trades.length) : null,
     rTrades: rs.length,

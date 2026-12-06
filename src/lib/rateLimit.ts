@@ -1,5 +1,3 @@
-// Counts failed logins per key, in memory. It resets when the server restarts, and
-// several server copies would each count separately. Fine for one server.
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILS = 5;
 const fails = new Map<string, { count: number; resetAt: number }>();

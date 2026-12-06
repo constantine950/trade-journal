@@ -1,7 +1,6 @@
 import { pool } from "./db";
 import type { Account } from "@/types/account";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function toAccount(r: any): Account {
   return {
     id: r.id,
@@ -19,7 +18,6 @@ export async function getUserAccount(userId: string): Promise<Account> {
   );
   if (rows[0]) return toAccount(rows[0]);
 
-  // Safety net: a user should always have one.
   const created = await pool.query(
     `INSERT INTO accounts (user_id, name) VALUES ($1, 'Main account')
      RETURNING id, name, currency, starting_balance`,

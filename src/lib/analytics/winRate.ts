@@ -1,7 +1,6 @@
 import type { ClosedTrade, Streaks, WinLossStats } from "../../types/analytics";
 import type { Trade } from "../../types/trade";
 
-// Open trades have no result yet, so they never count in any statistic.
 export function closedTrades(trades: Trade[]): ClosedTrade[] {
   return trades.filter(
     (t): t is ClosedTrade =>
@@ -9,7 +8,6 @@ export function closedTrades(trades: Trade[]): ClosedTrade[] {
   );
 }
 
-// Oldest close first. Ties break on open time, then id, so the order is always the same.
 export function sortByClose<
   T extends { closedAt: string; openedAt: string; id: string },
 >(trades: T[]): T[] {
@@ -21,7 +19,6 @@ export function sortByClose<
   );
 }
 
-// Win rate = wins / ALL closed trades. A breakeven trade is not a win.
 export function winLossStats(trades: ClosedTrade[]): WinLossStats {
   let wins = 0;
   let losses = 0;
@@ -41,7 +38,6 @@ export function winLossStats(trades: ClosedTrade[]): WinLossStats {
   };
 }
 
-// A breakeven trade ends a streak, because it's neither a win nor a loss.
 export function streaks(trades: ClosedTrade[]): Streaks {
   let longestWin = 0;
   let longestLoss = 0;

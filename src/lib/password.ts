@@ -25,8 +25,6 @@ export async function verifyPassword(
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
-// Checked against when the email doesn't exist, so "no such user" and "wrong
-// password" take the same time and can't be told apart.
 let dummy: Promise<string> | undefined;
 export function dummyHash(): Promise<string> {
   return (dummy ??= hashPassword("not-a-real-password"));

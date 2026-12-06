@@ -22,7 +22,6 @@ export async function POST(req: Request) {
     await startSession(user.id);
     return NextResponse.json({ user }, { status: 201 });
   } catch (e) {
-    // The unique index on lower(email) rejected a duplicate.
     if ((e as { code?: string }).code === "23505") {
       return NextResponse.json(
         { error: "That email is already registered" },

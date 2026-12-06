@@ -12,7 +12,6 @@ import type { Direction, Market, Trade } from "@/types/trade";
 
 const text = (n: number | null | undefined) => (n == null ? "" : String(n));
 
-// "" means "not filled in". Anything that isn't a number comes back as NaN.
 const num = (v: string): number | undefined =>
   v.trim() === "" ? undefined : Number(v);
 
@@ -28,14 +27,13 @@ const LABELS: Record<string, string> = {
 };
 
 interface Props {
-  trade?: Trade; // present = editing
-  startClosed?: boolean; // open the "closed" section straight away
+  trade?: Trade;
+  startClosed?: boolean;
   onSaved?: (trade: Trade) => void;
   onCancel?: () => void;
 }
 
 export function TradeForm(props: Props) {
-  // "Now" and your timezone only exist in the browser, so render there only.
   const isClient = useIsClient();
   if (!isClient) {
     return <Card className="p-6 text-sm text-muted">Loading...</Card>;

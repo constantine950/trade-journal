@@ -22,8 +22,6 @@ function isActive(pathname: string | null, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
 }
 
-// The header itself. It takes the path as a prop, so it can also be drawn
-// before the real path is known (pathname = null: no tab highlighted).
 export function TopbarView({ pathname }: { pathname: string | null }) {
   return (
     <header className="border-b border-rule bg-panel">
@@ -56,8 +54,6 @@ export function TopbarView({ pathname }: { pathname: string | null }) {
     </header>
   );
 }
-
-// This is the part that reads the URL, so it has to live inside <Suspense>.
 export function Topbar() {
   return <TopbarView pathname={usePathname()} />;
 }

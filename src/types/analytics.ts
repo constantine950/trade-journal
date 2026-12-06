@@ -1,6 +1,5 @@
 import type { Trade } from "./trade";
 
-// A finished trade with a P&L: the only kind statistics can use.
 export type ClosedTrade = Trade & { pnl: number; closedAt: string };
 
 export interface WinLossStats {
@@ -8,7 +7,7 @@ export interface WinLossStats {
   wins: number;
   losses: number;
   breakeven: number;
-  winRate: number | null; // 0.6 means 60%. null when there are no trades.
+  winRate: number | null;
 }
 
 export interface Streaks {
@@ -20,14 +19,14 @@ export interface Streaks {
 export interface RiskStats {
   totalPnl: number;
   grossProfit: number;
-  grossLoss: number; // shown as a positive number
+  grossLoss: number;
   avgWin: number | null;
-  avgLoss: number | null; // positive
-  payoffRatio: number | null; // avgWin / avgLoss
-  profitFactor: number | null; // grossProfit / grossLoss. null if you've had no losses.
-  expectancy: number | null; // average money made per trade
-  rTrades: number; // how many trades had a risk amount, so R is known
-  avgR: number | null; // expectancy in R
+  avgLoss: number | null;
+  payoffRatio: number | null;
+  profitFactor: number | null;
+  expectancy: number | null;
+  rTrades: number;
+  avgR: number | null;
   bestR: number | null;
   worstR: number | null;
 }
@@ -40,8 +39,8 @@ export interface EquityPoint {
 }
 
 export interface DrawdownStats {
-  maxDrawdown: number; // biggest fall from a peak, in money
-  maxDrawdownPct: number | null; // biggest fall as a fraction of the peak (0.2 = 20%)
+  maxDrawdown: number;
+  maxDrawdownPct: number | null;
   currentDrawdown: number;
   currentDrawdownPct: number | null;
 }

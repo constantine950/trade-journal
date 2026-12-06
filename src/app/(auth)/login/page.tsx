@@ -8,8 +8,6 @@ import { Card, ErrorNote } from "@/components/ui/Card";
 import { Field, inputClass } from "@/components/ui/Input";
 import { api } from "@/lib/client";
 
-// Where to go after logging in. Only same-site paths are allowed, so a crafted
-// link can't send you to another website.
 function destination(): string {
   const next = new URLSearchParams(window.location.search).get("next");
   return next && next.startsWith("/") && !next.startsWith("//")
@@ -25,7 +23,6 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // Already logged in? Skip straight to the journal.
   useEffect(() => {
     api("/api/auth/me")
       .then(() => router.replace(destination()))

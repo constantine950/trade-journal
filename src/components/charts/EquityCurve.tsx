@@ -10,7 +10,6 @@ const PAD = { top: 12, right: 16, bottom: 30, left: 64 };
 
 type Pt = { balance: number; pnl: number | null; at: string | null };
 
-// Round-number axis labels (1000, 1200, 1400...) that cover the data.
 function niceTicks(min: number, max: number, count = 4): number[] {
   if (min === max) {
     const d = Math.abs(min) * 0.05 || 1;
@@ -38,7 +37,6 @@ export function EquityCurve({ points, startingBalance, currency }: Props) {
   const [ref, width] = useElementWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
 
-  // The line starts at your starting balance, then moves after each closed trade.
   const series: Pt[] = [
     { balance: startingBalance, pnl: null, at: null },
     ...points.map((p) => ({ balance: p.balance, pnl: p.pnl, at: p.closedAt })),
@@ -116,7 +114,6 @@ export function EquityCurve({ points, startingBalance, currency }: Props) {
               </g>
             ))}
 
-            {/* where you started: staying above this line means you're up */}
             <line
               x1={PAD.left}
               x2={width - PAD.right}

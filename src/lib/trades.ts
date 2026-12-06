@@ -2,11 +2,8 @@ import { pool } from "./db";
 import type { Trade } from "@/types/trade";
 import type { TradeInput } from "./validators";
 
-// Postgres hands back numeric columns as strings (to avoid losing precision).
-// For charts and stats, normal JS numbers are fine.
 const num = (v: string | null) => (v === null ? null : Number(v));
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function toTrade(r: any): Trade {
   const pnl = num(r.pnl);
   const riskAmount = num(r.risk_amount);
@@ -40,7 +37,6 @@ function toTrade(r: any): Trade {
   };
 }
 
-// Same column order for insert and update.
 function values(t: TradeInput) {
   return [
     t.market,

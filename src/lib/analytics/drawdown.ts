@@ -1,8 +1,6 @@
 import type { DrawdownStats, EquityPoint } from "../../types/analytics";
 import { r2, r4 } from "./math";
 
-// Drawdown = how far you are below your highest balance so far.
-// The starting balance counts as the first peak.
 export function drawdownStats(
   points: EquityPoint[],
   startingBalance: number,
@@ -15,7 +13,6 @@ export function drawdownStats(
     peak = Math.max(peak, p.balance);
     const dd = peak - p.balance;
     if (dd > maxDd) maxDd = dd;
-    // A percentage of a zero (or negative) peak means nothing, so skip it.
     if (peak > 0) {
       const pct = dd / peak;
       if (maxPct === null || pct > maxPct) maxPct = pct;

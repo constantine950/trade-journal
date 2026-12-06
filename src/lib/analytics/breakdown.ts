@@ -1,8 +1,6 @@
 import type { ClosedTrade, GroupStats } from "../../types/analytics";
 import { mean, r2, sumMoney } from "./math";
 
-// Group trades by anything (symbol, strategy, direction...) and total each group.
-// Best performing group first.
 export function statsBy(
   trades: ClosedTrade[],
   keyOf: (t: ClosedTrade) => string,

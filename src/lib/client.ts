@@ -13,8 +13,6 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const data = await res.json().catch(() => null);
 
   if (!res.ok) {
-    // Session ended or never existed: go log in, and come back here afterwards.
-    // (The login calls themselves return 401 for a wrong password, so skip those.)
     if (
       res.status === 401 &&
       !path.startsWith("/api/auth/") &&
@@ -25,7 +23,6 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       );
     }
 
-    // Validation errors come back as a list; show them as readable lines.
     const issues = data?.issues as
       | { path: (string | number)[]; message: string }[]
       | undefined;

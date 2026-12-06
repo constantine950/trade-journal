@@ -16,7 +16,6 @@ export interface Trade {
   riskAmount: number | null;
   fees: number;
   pnl: number | null;
-  // pnl / riskAmount. Only when the trade is closed and you entered the risk.
   rMultiple: number | null;
   openedAt: string;
   closedAt: string | null;

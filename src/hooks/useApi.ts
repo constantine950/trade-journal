@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
 
-// Fetches a URL and keeps the result. Pass null to skip. reload() fetches again.
 export function useApi<T>(path: string | null) {
   const [state, setState] = useState<{
     path: string | null;
@@ -29,7 +28,6 @@ export function useApi<T>(path: string | null) {
     };
   }, [path, tick]);
 
-  // A result for a different URL (the filters just changed) doesn't count.
   const current = state.path === path ? state : { path };
 
   return {

@@ -31,7 +31,6 @@ export const tradeInput = z
     const bad = (path: string, message: string) =>
       ctx.addIssue({ code: "custom", path: [path], message });
 
-    // Closed = exit price + close time + P&L, all together.
     const closedFields = [t.exitPrice, t.closedAt, t.pnl].filter(
       (v) => v !== undefined,
     ).length;
@@ -46,7 +45,6 @@ export const tradeInput = z
       bad("closedAt", "Closed time can't be before the opened time");
     }
 
-    // Catches the classic typo: a stop on the wrong side of your entry.
     const long = t.direction === "long";
     if (
       t.stopLoss !== undefined &&

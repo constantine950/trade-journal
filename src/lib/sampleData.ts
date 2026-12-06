@@ -1,17 +1,17 @@
 import { computeAnalytics } from "./analytics";
 import type { Trade } from "@/types/trade";
 
-const RISK = 50; // dollars risked per trade
+const RISK = 50;
 const R_RESULTS = [
   2.1, -1, -1, 1.6, 0.8, -1, -1, -1, 3.2, 1.5, -1, 1.1, -1, -1, 2.4, 0.9, -1,
   -1, 3.6, -1, 1.3, -1, 1.0, -1, -1, -1, 2.2, 2.5, -1, 1.4,
 ];
-const OPEN_HOURS = [3, 8, 9, 13, 14, 17]; // UTC, so the sessions vary
+const OPEN_HOURS = [3, 8, 9, 13, 14, 17];
 const SYMBOLS = ["EURUSD", "BTCUSDT", "GBPUSD", "XAUUSD", "ETHUSDT"];
 const STRATEGIES = ["Breakout", "Pullback", "Range fade"];
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
-const FIRST_DAY = Date.UTC(2026, 8, 1); // 1 September 2026
+const FIRST_DAY = Date.UTC(2026, 8, 1);
 
 export const SAMPLE_STARTING_BALANCE = 1000;
 

@@ -29,7 +29,6 @@ body {
     sans-serif;
   font-size: 15px;
   line-height: 1.5;
-  /* equal-width digits, so numbers line up in columns */
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }

@@ -18,7 +18,6 @@ export function BreakdownTable({
 }: Props) {
   if (rows.length === 0) return null;
 
-  // Bars are scaled against the biggest result in this table.
   const maxAbs = Math.max(...rows.map((r) => Math.abs(r.totalPnl)), 1);
   const head = "px-3 py-2.5 font-medium";
 
