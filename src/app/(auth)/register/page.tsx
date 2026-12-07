@@ -26,7 +26,6 @@ export default function RegisterPage() {
         method: "POST",
         body: JSON.stringify({ name, email, password }),
       });
-      // Full page load, so the journal is fetched fresh now that you're logged in.
       window.location.assign("/trades");
     } catch (err) {
       setError((err as Error).message);
