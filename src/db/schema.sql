@@ -74,3 +74,9 @@ CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
 
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS user_id uuid REFERENCES users(id) ON DELETE CASCADE;
 CREATE INDEX IF NOT EXISTS idx_accounts_user ON accounts(user_id);
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  key       text PRIMARY KEY,  
+  count     integer NOT NULL,
+  reset_at  timestamptz NOT NULL
+);

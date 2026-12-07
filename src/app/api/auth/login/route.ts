@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     const ip =
       req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
     const key = `${ip}|${email}`;
-    if (isBlocked(key)) {
+    if (await isBlocked(key)) {
       throw new HttpError(
         429,
         "Too many attempts. Try again in a few minutes.",
@@ -36,11 +36,11 @@ export async function POST(req: Request) {
     );
 
     if (!row || !ok) {
-      recordFail(key);
+      await recordFail(key);
       throw new HttpError(401, "Wrong email or password");
     }
 
-    clearFails(key);
+    await clearFails(key);
     await startSession(row.id);
     return NextResponse.json({
       user: { id: row.id, email: row.email, name: row.name },

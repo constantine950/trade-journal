@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 
@@ -10,6 +11,8 @@ export class HttpError extends Error {
 }
 
 export function apiError(e: unknown) {
+  unstable_rethrow(e);
+
   if (e instanceof HttpError) {
     return NextResponse.json({ error: e.message }, { status: e.status });
   }
