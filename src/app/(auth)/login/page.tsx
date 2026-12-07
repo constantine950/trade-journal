@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card, ErrorNote } from "@/components/ui/Card";
@@ -16,7 +15,6 @@ function destination(): string {
 }
 
 export default function LoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -25,9 +23,9 @@ export default function LoginPage() {
 
   useEffect(() => {
     api("/api/auth/me")
-      .then(() => router.replace(destination()))
+      .then(() => window.location.replace(destination()))
       .catch(() => {});
-  }, [router]);
+  }, []);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -38,7 +36,7 @@ export default function LoginPage() {
         method: "POST",
         body: JSON.stringify({ email, password }),
       });
-      router.replace(destination());
+      window.location.assign(destination());
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);

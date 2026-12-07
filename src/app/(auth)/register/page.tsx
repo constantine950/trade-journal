@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card, ErrorNote } from "@/components/ui/Card";
@@ -9,7 +8,6 @@ import { Field, inputClass } from "@/components/ui/Input";
 import { api } from "@/lib/client";
 
 export default function RegisterPage() {
-  const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,7 +26,8 @@ export default function RegisterPage() {
         method: "POST",
         body: JSON.stringify({ name, email, password }),
       });
-      router.replace("/trades");
+      // Full page load, so the journal is fetched fresh now that you're logged in.
+      window.location.assign("/trades");
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);

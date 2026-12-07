@@ -1,19 +1,20 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useApi } from "@/hooks/useApi";
 import { api } from "@/lib/client";
 import type { User } from "@/types/user";
 
 export function UserMenu() {
-  const router = useRouter();
   const me = useApi<{ user: User }>("/api/auth/me");
 
   async function logout() {
     try {
       await api("/api/auth/logout", { method: "POST" });
-    } catch {}
-    router.push("/login");
+    } catch {
+      /* even if this fails, go to the login page */
+    }
+    // Full page load, so nothing from this session is left in the browser's memory.
+    window.location.assign("/login");
   }
 
   if (!me.data) return null;
